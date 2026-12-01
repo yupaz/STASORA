@@ -52467,6 +52467,7 @@ MonoBehaviour:
   collisionRadius: 0.22
   collisionPadding: 0.04
   zoomOutSmoothTime: 0.18
+  collisionPitchSmoothTime: 0.18
 --- !u!114 &1027710487
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107224,6 +107225,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DimensionTransition
   fadeOverlay: {fileID: 727114608}
+  transitionCamera: {fileID: 1027710484}
+  crackDuration: 0.35
+  scatterDuration: 0.55
+  reassemblyDuration: 0.45
+  sealDuration: 0.16
+  flipSnapshotVertically: 0
   fadeOutDuration: 0.16
   fadeInDuration: 0.24
 --- !u!1001 &2084288579
