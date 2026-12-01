@@ -16,13 +16,18 @@ public class Checkpoint : MonoBehaviour
     [SerializeField] private float emissionIntensity = 2f;
     [SerializeField] private float transitionSpeed = 6f;
 
+    private BoxCollider checkpointTrigger;
+    private Vector3 originalTriggerCenter;
+    private bool isTriggerProjected;
     private Material indicatorMaterial;
     private Color currentColor;
     private bool isActive;
 
     private void Awake ()
     {
-        GetComponent<BoxCollider>().isTrigger = true;
+        checkpointTrigger = GetComponent<BoxCollider>();
+        checkpointTrigger.isTrigger = true;
+        originalTriggerCenter = checkpointTrigger.center;
 
         if ( indicatorRenderer != null )
         {
@@ -39,12 +44,39 @@ public class Checkpoint : MonoBehaviour
         if ( indicatorMaterial == null ) return;
 
         Color targetColor = isActive ? activeColor : inactiveColor;
-
         float blend = 1f - Mathf.Exp(-transitionSpeed * Time.unscaledDeltaTime);
-
         currentColor = Color.Lerp(currentColor, targetColor, blend);
 
         ApplyVisuals();
+    }
+
+    private void FixedUpdate ()
+    {
+        UpdateTriggerProjection(DimensionManager.Instance);
+    }
+
+    private void UpdateTriggerProjection ( DimensionManager dimension )
+    {
+        bool shouldProject = dimension != null && dimension.Is2D;
+        if ( shouldProject == isTriggerProjected ) return;
+
+        if ( shouldProject )
+        {
+            Vector3 worldCenter = transform.TransformPoint(originalTriggerCenter);
+            worldCenter.z = dimension.PlaneZ;
+            checkpointTrigger.center = transform.InverseTransformPoint(worldCenter);
+        }
+        else
+        {
+            checkpointTrigger.center = originalTriggerCenter;
+        }
+
+        isTriggerProjected = shouldProject;
+    }
+
+    private void OnDisable ()
+    {
+        UpdateTriggerProjection(null);
     }
 
     private void OnTriggerEnter ( Collider other )
@@ -52,13 +84,13 @@ public class Checkpoint : MonoBehaviour
         if ( CheckpointManager.Instance == null ) return;
         if ( respawnPoint == null ) return;
         if ( other.GetComponent<PlayerMovement>() == null ) return;
-        if ( DimensionManager.Instance != null && DimensionManager.Instance.Is2D ) return;
 
         CheckpointManager.Instance.SetCheckpoint(respawnPoint);
 
         Checkpoint[] checkpoints = FindObjectsByType<Checkpoint>(FindObjectsSortMode.None);
 
-        foreach ( Checkpoint checkpoint in checkpoints ) checkpoint.SetActive(checkpoint == this);
+        foreach ( Checkpoint checkpoint in checkpoints )
+            checkpoint.SetActive(checkpoint == this);
 
         Debug.Log("STASORA: Checkpoint activated!");
     }
@@ -71,6 +103,11 @@ public class Checkpoint : MonoBehaviour
         if ( !active || wasActive || activationEffectPrefab == null || respawnPoint == null ) return;
 
         Vector3 effectPosition = respawnPoint.position + Vector3.up * 0.15f;
+        DimensionManager dimension = DimensionManager.Instance;
+
+        if ( dimension != null && dimension.Is2D )
+            effectPosition.z = dimension.PlaneZ;
+
         ParticleSystem effect = Instantiate(activationEffectPrefab, effectPosition, Quaternion.identity);
         effect.Play();
     }
@@ -79,6 +116,7 @@ public class Checkpoint : MonoBehaviour
     {
         if ( indicatorMaterial.HasProperty("_BaseColor") )
             indicatorMaterial.SetColor("_BaseColor", currentColor);
+
         if ( indicatorMaterial.HasProperty("_EmissionColor") )
             indicatorMaterial.SetColor("_EmissionColor", currentColor * emissionIntensity);
     }

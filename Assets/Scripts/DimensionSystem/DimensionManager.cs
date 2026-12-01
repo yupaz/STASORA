@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -39,6 +38,7 @@ public class DimensionManager : MonoBehaviour
     private int selectedSupportIndex;
 
     public bool Is2D => is2D;
+    public float PlaneZ => planeZ;
 
     public float SelectedDepth => selectedSupport != null ? selectedSupport.OriginalZ : saved3DPosition.z;
     public int AvailableDepthCount => availableSupports.Count;
@@ -57,6 +57,7 @@ public class DimensionManager : MonoBehaviour
     private void Update ()
     {
         if ( DimensionTransition.InputLocked ) return;
+
         if ( is2D )
         {
             RefreshAvailableSupports();
@@ -64,7 +65,9 @@ public class DimensionManager : MonoBehaviour
             if ( Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame )
                 SelectNextSupport();
         }
+
         if ( Keyboard.current == null ) return;
+
         if ( Keyboard.current.eKey.wasPressedThisFrame )
             ToggleDimension();
     }
@@ -73,15 +76,14 @@ public class DimensionManager : MonoBehaviour
     {
         if ( DimensionTransition.InputLocked ) return;
         if ( dimensionTransition != null && dimensionTransition.IsTransitioning ) return;
+
         if ( is2D )
         {
             RefreshAvailableSupports();
 
-            if ( ! TryGetExitPosition(out Vector3 exitPosition) )
+            if ( !TryGetExitPosition(out Vector3 exitPosition) )
             {
-                Debug.Log(
-                    "STASORA: No valid 3D exit at this position."
-                );
+                Debug.Log("STASORA: No valid 3D exit at this position.");
                 return;
             }
 
@@ -93,13 +95,12 @@ public class DimensionManager : MonoBehaviour
             return;
         }
 
-        if ( TimeFreezeManager.Instance == null || ! TimeFreezeManager.Instance.IsFrozen )
+        if ( TimeFreezeManager.Instance == null || !TimeFreezeManager.Instance.IsFrozen )
         {
-            Debug.Log(
-                "Freeze time before entering 2D."
-            );
+            Debug.Log("Freeze time before entering 2D.");
             return;
         }
+
         if ( dimensionTransition != null )
             dimensionTransition.PlayTransition(Enter2D);
         else
@@ -141,7 +142,6 @@ public class DimensionManager : MonoBehaviour
         mainCamera.orthographicSize = orthographicSize;
 
         Update2DCamera();
-
         Physics.SyncTransforms();
 
         Debug.Log("STASORA: Entered 2D mode");
@@ -162,7 +162,7 @@ public class DimensionManager : MonoBehaviour
 
         CharacterController controller = player.GetComponent<CharacterController>();
 
-        if ( controller == null || ! controller.enabled )
+        if ( controller == null || !controller.enabled )
         {
             selectedSupport = null;
             selectedSupportIndex = 0;
@@ -172,7 +172,6 @@ public class DimensionManager : MonoBehaviour
         Physics.SyncTransforms();
 
         Vector3 rayOrigin = new Vector3(player.position.x, controller.bounds.min.y + 0.15f, planeZ);
-
         RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, groundCheckDistance + 0.15f, ~0, QueryTriggerInteraction.Ignore);
 
         foreach ( RaycastHit hit in hits )
@@ -183,8 +182,8 @@ public class DimensionManager : MonoBehaviour
 
             Projected2DCollider candidate = source.Source;
 
-            if ( ! candidate.IsProjected || ! candidate.CanBeDimensionSupport) continue;
-            if ( ! availableSupports.Contains(candidate) ) availableSupports.Add(candidate);
+            if ( !candidate.IsProjected || !candidate.CanBeDimensionSupport ) continue;
+            if ( !availableSupports.Contains(candidate) ) availableSupports.Add(candidate);
         }
 
         availableSupports.Sort((a, b) => a.OriginalZ.CompareTo(b.OriginalZ));
@@ -206,7 +205,7 @@ public class DimensionManager : MonoBehaviour
 
     private void SelectNextSupport ()
     {
-        if ( ! is2D || availableSupports.Count <= 1 ) return;
+        if ( !is2D || availableSupports.Count <= 1 ) return;
 
         selectedSupportIndex = (selectedSupportIndex + 1) % availableSupports.Count;
         selectedSupport = availableSupports[selectedSupportIndex];
@@ -229,18 +228,16 @@ public class DimensionManager : MonoBehaviour
         if ( selectedSupport == null ) return false;
 
         exitPosition = new Vector3(player.position.x, player.position.y, selectedSupport.OriginalZ);
-
         return IsExitPositionClear(exitPosition, selectedSupport);
     }
 
-    private bool IsExitPositionClear ( Vector3 exitPosition, Projected2DCollider support)
+    private bool IsExitPositionClear ( Vector3 exitPosition, Projected2DCollider support )
     {
         CharacterController controller = player.GetComponent<CharacterController>();
 
         if ( controller == null ) return false;
 
         Vector3 center = exitPosition + saved3DRotation * controller.center;
-
         float radius = controller.radius;
         float height = Mathf.Max(controller.height, radius * 2f);
         float halfSegment = height * 0.5f - radius;
@@ -256,7 +253,6 @@ public class DimensionManager : MonoBehaviour
             if ( overlap.transform.IsChildOf(player) ) continue;
             if ( overlap.gameObject == support.gameObject ) continue;
             if ( overlap.GetComponent<Projected2DSource>() != null ) continue;
-
             return false;
         }
 
@@ -273,7 +269,6 @@ public class DimensionManager : MonoBehaviour
         player.rotation = saved3DRotation;
 
         is2D = false;
-
         Physics.SyncTransforms();
 
         if ( controller != null ) controller.enabled = true;
@@ -290,10 +285,7 @@ public class DimensionManager : MonoBehaviour
         selectedSupport = null;
         selectedSupportIndex = 0;
 
-        Debug.Log(
-            "STASORA: Returned to 3D at Z = " +
-            exitPosition.z
-        );
+        Debug.Log("STASORA: Returned to 3D at Z = " + exitPosition.z);
     }
 
     private void LateUpdate ()
@@ -311,7 +303,7 @@ public class DimensionManager : MonoBehaviour
 
     private void OnGUI ()
     {
-        if ( ! is2D || availableSupports.Count <= 1 ) return;
+        if ( !is2D || availableSupports.Count <= 1 ) return;
 
         GUI.Box(new Rect(10, 70, 240, 65), "Dimension Depth");
         GUI.Label(new Rect(20, 95, 220, 25), "R : Z = " + SelectedDepth + " (" + (selectedSupportIndex + 1) + "/" + availableSupports.Count + ")");
@@ -348,5 +340,4 @@ public class DimensionManager : MonoBehaviour
 
         Debug.Log("STASORA: Dimension reset to 3D for respawn.");
     }
-
 }

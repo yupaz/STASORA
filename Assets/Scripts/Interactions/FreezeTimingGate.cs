@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class FreezeTimingGate : MonoBehaviour
@@ -11,30 +10,20 @@ public class FreezeTimingGate : MonoBehaviour
     [Header("Detection")]
     [SerializeField] private float positionTolerance = 0.5f;
 
-    private bool wasActivated;
+    public bool IsOpen { get; private set; }
+
+    public bool IsInTarget =>
+        movingPlatform != null && freezeTarget != null &&
+        Mathf.Abs(movingPlatform.transform.position.z - freezeTarget.position.z) <= positionTolerance;
 
     private void Update ()
     {
-        if ( movingPlatform == null || freezeTarget == null || targetDoor == null) return;
+        if ( targetDoor == null ) return;
 
-        bool isFrozen = TimeFreezeManager.Instance != null && TimeFreezeManager.Instance.IsFrozen;
+        TimeFreezeManager timeManager = TimeFreezeManager.Instance;
+        bool isFrozen = timeManager != null && timeManager.IsFrozen;
 
-        float distance = Mathf.Abs(movingPlatform.transform.position.z - freezeTarget.position.z);
-
-        bool isInTarget = distance <= positionTolerance;
-        bool shouldOpen = isFrozen && isInTarget;
-
-        targetDoor.SetOpen(shouldOpen);
-
-        if ( shouldOpen != wasActivated )
-        {
-            Debug.Log(
-                shouldOpen
-                    ? "STASORA: Freeze timing successful!"
-                    : "STASORA: Freeze timing inactive."
-            );
-
-            wasActivated = shouldOpen;
-        }
+        IsOpen = isFrozen && IsInTarget;
+        targetDoor.SetOpen(IsOpen);
     }
 }

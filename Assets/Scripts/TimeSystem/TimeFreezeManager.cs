@@ -1,4 +1,3 @@
-
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,10 +17,7 @@ public class TimeFreezeManager : MonoBehaviour
     {
         if ( Instance != null && Instance != this )
         {
-            Debug.LogError(
-                "Only one TimeFreezeManager is allowed."
-            );
-
+            Debug.LogError("Only one TimeFreezeManager is allowed.");
             enabled = false;
             return;
         }
@@ -33,8 +29,10 @@ public class TimeFreezeManager : MonoBehaviour
     {
         if ( DimensionTransition.InputLocked ) return;
         if ( Keyboard.current == null ) return;
-        if ( DimensionManager.Instance != null && DimensionManager.Instance.Is2D) return;
-        if ( Keyboard.current[freezeKey].wasPressedThisFrame ) ToggleFreeze();
+        if ( DimensionManager.Instance != null && DimensionManager.Instance.Is2D ) return;
+
+        if ( Keyboard.current[freezeKey].wasPressedThisFrame )
+            ToggleFreeze();
     }
 
     public void ToggleFreeze ()
@@ -47,19 +45,15 @@ public class TimeFreezeManager : MonoBehaviour
         if ( IsFrozen == frozen ) return;
 
         IsFrozen = frozen;
-
         OnFreezeStateChanged?.Invoke(IsFrozen);
 
-        Debug.Log(
-            IsFrozen
-                ? "STASORA: Time frozen"
-                : "STASORA: Time resumed"
-        );
+        Debug.Log(IsFrozen ? "STASORA: Time frozen" : "STASORA: Time resumed");
     }
 
     private void OnDestroy ()
     {
         if ( Instance != this ) return;
+
         if ( IsFrozen )
         {
             IsFrozen = false;

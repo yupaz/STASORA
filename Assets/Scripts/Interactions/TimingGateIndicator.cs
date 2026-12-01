@@ -1,15 +1,10 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(Renderer))]
 public class TimingGateIndicator : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform movingPlatform;
-    [SerializeField] private Transform freezeTarget;
-
-    [Header("Detection")]
-    [SerializeField] private float positionTolerance = 0.5f;
+    [SerializeField] private FreezeTimingGate timingGate;
 
     [Header("Colors")]
     [SerializeField] private Color lockedColor = Color.red;
@@ -38,38 +33,23 @@ public class TimingGateIndicator : MonoBehaviour
 
     private void Update ()
     {
-        if ( movingPlatform == null || freezeTarget == null ) return;
+        if ( timingGate == null ) return;
 
-        bool isFrozen = TimeFreezeManager.Instance != null && TimeFreezeManager.Instance.IsFrozen;
+        Color targetColor = lockedColor;
+        float targetIntensity = emissionIntensity;
 
-        float distance = Mathf.Abs(movingPlatform.position.z - freezeTarget.position.z);
-
-        bool isUnlocked = isFrozen && distance <= positionTolerance;
-
-        Color targetColor;
-        float targetIntensity;
-
-        if ( isUnlocked )
+        if ( timingGate.IsOpen )
         {
             targetColor = unlockedColor;
-            targetIntensity = emissionIntensity;
         }
-        else if ( distance <= positionTolerance && ! isFrozen )
+        else if ( timingGate.IsInTarget )
         {
             targetColor = openingColor;
-
             float pulse = (Mathf.Sin(Time.unscaledTime * openingPulseSpeed) + 1f) * 0.5f;
-
             targetIntensity = Mathf.Lerp(0.5f, emissionIntensity, pulse);
-        }
-        else
-        {
-            targetColor = lockedColor;
-            targetIntensity = emissionIntensity;
         }
 
         float blend = 1f - Mathf.Exp(-transitionSpeed * Time.unscaledDeltaTime);
-
         currentColor = Color.Lerp(currentColor, targetColor, blend);
         currentEmission = Color.Lerp(currentEmission, targetColor * targetIntensity, blend);
 
@@ -78,12 +58,16 @@ public class TimingGateIndicator : MonoBehaviour
 
     private void ApplyVisuals ()
     {
-        if ( indicatorMaterial.HasProperty("_BaseColor") ) indicatorMaterial.SetColor("_BaseColor", currentColor);
-        if ( indicatorMaterial.HasProperty("_EmissionColor") ) indicatorMaterial.SetColor("_EmissionColor", currentEmission);
+        if ( indicatorMaterial.HasProperty("_BaseColor") )
+            indicatorMaterial.SetColor("_BaseColor", currentColor);
+
+        if ( indicatorMaterial.HasProperty("_EmissionColor") )
+            indicatorMaterial.SetColor("_EmissionColor", currentEmission);
     }
 
     private void OnDestroy ()
     {
-        if ( indicatorMaterial != null ) Destroy(indicatorMaterial);
+        if ( indicatorMaterial != null )
+            Destroy(indicatorMaterial);
     }
 }

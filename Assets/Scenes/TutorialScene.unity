@@ -20802,6 +20802,14 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: 7797604561269571993, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
+      propertyPath: openingEffectPrefab
+      value: 
+      objectReference: {fileID: 2892905286654987729, guid: ee1596c089d66814e9b6d02671967b84, type: 3}
+    - target: {fileID: 7797604561269571993, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
+      propertyPath: waitForActiveTimeToOpen
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8213525661888606368, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
       propertyPath: m_Layer
       value: 7
@@ -38657,6 +38665,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: 7797604561269571993, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
+      propertyPath: openingEffectPrefab
+      value: 
+      objectReference: {fileID: 2892905286654987729, guid: ee1596c089d66814e9b6d02671967b84, type: 3}
     - target: {fileID: 8213525661888606368, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
       propertyPath: m_Layer
       value: 7
@@ -39883,6 +39895,14 @@ PrefabInstance:
     - target: {fileID: 7567007364780642158, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
       propertyPath: m_Layer
       value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7797604561269571993, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
+      propertyPath: openingEffectPrefab
+      value: 
+      objectReference: {fileID: 2892905286654987729, guid: ee1596c089d66814e9b6d02671967b84, type: 3}
+    - target: {fileID: 7797604561269571993, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
+      propertyPath: waitForActiveTimeToOpen
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8213525661888606368, guid: 91104549117191e4a83fbfc55359f2bb, type: 3}
       propertyPath: m_Layer
@@ -73505,9 +73525,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 370925759a57b184ba4c2ff2fbf7e2a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimingGateIndicator
-  movingPlatform: {fileID: 299475584}
-  freezeTarget: {fileID: 2076106670}
-  positionTolerance: 0.5
+  timingGate: {fileID: 2123927105}
   lockedColor: {r: 1, g: 0, b: 0, a: 1}
   openingColor: {r: 0, g: 1, b: 1, a: 1}
   unlockedColor: {r: 0, g: 1, b: 0, a: 1}
@@ -93117,8 +93135,8 @@ MonoBehaviour:
   player: {fileID: 1754767620}
   tutorialUI: {fileID: 622517722}
   title: SYNCHRONISATION TEMPORELLE
-  description: "Immobilisez le m\xE9canisme lorsqu'il est align\xE9 avec la cible,
-    puis franchissez la porte."
+  description: "Gelez le m\xE9canisme quand il est align\xE9 avec la cible, puis
+    relancez le temps pour ouvrir la porte."
   controls: "[F] \u2014 Geler / Relancer le temps"
   showOnlyOnce: 0
   allow2D: 1
