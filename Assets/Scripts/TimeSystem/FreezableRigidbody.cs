@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -25,7 +24,9 @@ public class FreezableRigidbody : MonoBehaviour
 
     private void Start ()
     {
-        if ( TimeFreezeManager.Instance != null && TimeFreezeManager.Instance.IsFrozen) Freeze();
+        if ( TimeFreezeManager.Instance != null
+             && TimeFreezeManager.Instance.IsFrozen )
+            Freeze();
     }
 
     private void HandleFreeze ( bool frozen )
@@ -44,8 +45,12 @@ public class FreezableRigidbody : MonoBehaviour
         wasKinematic = rb.isKinematic;
         wasUsingGravity = rb.useGravity;
 
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
+        if ( ! rb.isKinematic )
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
         rb.isKinematic = true;
         rb.useGravity = false;
 
@@ -66,6 +71,19 @@ public class FreezableRigidbody : MonoBehaviour
         }
 
         isFrozen = false;
+    }
+
+    // Clear current and stored velocities after an object reset.
+    public void ResetMotion ()
+    {
+        savedVelocity = Vector3.zero;
+        savedAngularVelocity = Vector3.zero;
+
+        if ( ! rb.isKinematic )
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
     }
 
     private void OnDisable ()

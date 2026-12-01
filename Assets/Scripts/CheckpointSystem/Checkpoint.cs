@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(BoxCollider))]
@@ -7,6 +6,7 @@ public class Checkpoint : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform respawnPoint;
     [SerializeField] private Renderer indicatorRenderer;
+    [SerializeField] private ParticleSystem activationEffectPrefab;
 
     [Header("Colors")]
     [SerializeField] private Color inactiveColor = Color.cyan;
@@ -65,7 +65,14 @@ public class Checkpoint : MonoBehaviour
 
     public void SetActive ( bool active )
     {
+        bool wasActive = isActive;
         isActive = active;
+
+        if ( !active || wasActive || activationEffectPrefab == null || respawnPoint == null ) return;
+
+        Vector3 effectPosition = respawnPoint.position + Vector3.up * 0.15f;
+        ParticleSystem effect = Instantiate(activationEffectPrefab, effectPosition, Quaternion.identity);
+        effect.Play();
     }
 
     private void ApplyVisuals ()
