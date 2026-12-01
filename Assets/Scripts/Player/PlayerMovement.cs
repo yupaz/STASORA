@@ -33,6 +33,7 @@ public class PlayerMovement : MonoBehaviour
     private float coyoteCounter;
     private float jumpBufferCounter;
     private bool jumpHeldLastFrame;
+    private bool jumpConsumed;
 
     private void Awake ()
     {
@@ -50,6 +51,7 @@ public class PlayerMovement : MonoBehaviour
         coyoteCounter = 0f;
         jumpBufferCounter = 0f;
         jumpHeldLastFrame = false;
+        jumpConsumed = false;
     }
 
     private void Update ()
@@ -57,9 +59,9 @@ public class PlayerMovement : MonoBehaviour
         if ( DimensionTransition.InputLocked ) return;
         if ( Keyboard.current == null ) return;
 
-        bool grounded = CheckGround();
+        bool grounded = verticalVelocity.y <= 0f && CheckGround();
 
-        if ( grounded )
+        if ( grounded && ! jumpConsumed )
         {
             coyoteCounter = coyoteTime;
 
@@ -72,13 +74,16 @@ public class PlayerMovement : MonoBehaviour
 
         bool jumpStarted = false;
 
-        if ( jumpBufferCounter > 0f && coyoteCounter > 0f )
+        if ( ! jumpConsumed && jumpBufferCounter > 0f && coyoteCounter > 0f )
         {
             verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
-
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
+            jumpConsumed = true;
             jumpStarted = true;
+
+            if ( TryGetComponent<RabbitAnimationDriver>(out var animationDriver) )
+                animationDriver.PlayJump();
         }
 
         bool jumpHeld = Keyboard.current.spaceKey.isPressed;
@@ -126,15 +131,33 @@ public class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
 
-        verticalVelocity.y += gravity * Time.deltaTime;
+            verticalVelocity.y += gravity * Time.deltaTime;
 
-        Vector3 finalMovement = movement * speed + verticalVelocity;
+            Vector3 positionBeforeMove = transform.position;
+            Vector3 finalMovement = movement * speed + verticalVelocity;
+            CollisionFlags flags = controller.Move(finalMovement * Time.deltaTime);
 
-        CollisionFlags flags = controller.Move(finalMovement * Time.deltaTime);
+            bool touchedGround = (flags & CollisionFlags.Below) != 0 && verticalVelocity.y <= 0f;
 
-        if ( (flags & CollisionFlags.Above) != 0 && verticalVelocity.y > 0f ) verticalVelocity.y = 0f;
-        if ( (flags & CollisionFlags.Below) != 0 && verticalVelocity.y < 0f ) verticalVelocity.y = -2f;
-    }
+            if ( (flags & CollisionFlags.Above) != 0 && verticalVelocity.y > 0f )
+                verticalVelocity.y = 0f;
+
+            if ( touchedGround )
+            {
+                verticalVelocity.y = -2f;
+                jumpConsumed = false;
+            }
+
+            if ( TryGetComponent<RabbitAnimationDriver>(out var movementAnimation) )
+            {
+                bool groundedForAnimation = !jumpStarted && (touchedGround || (grounded && !jumpConsumed));
+                movementAnimation.UpdateMovement(
+                    transform.position - positionBeforeMove,
+                    movement.sqrMagnitude > 0.001f,
+                    groundedForAnimation
+                );
+            }
+        }
 
     private bool CheckGround ()
     {

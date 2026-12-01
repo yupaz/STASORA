@@ -295,9 +295,12 @@ public class DimensionManager : MonoBehaviour
 
     private void Update2DCamera ()
     {
-        if ( player == null || mainCamera == null ) return;
+        mainCamera.transform.position = new Vector3(
+            player.position.x,
+            player.position.y + 1.25f,
+            planeZ - cameraDistance
+        );
 
-        mainCamera.transform.position = new Vector3(player.position.x, player.position.y + 2f, planeZ - cameraDistance);
         mainCamera.transform.rotation = Quaternion.identity;
     }
 

@@ -82,6 +82,9 @@ public class PlayerMovement2D : MonoBehaviour
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
             jumpStarted = true;
+
+            if ( TryGetComponent<RabbitAnimationDriver>(out var animationDriver) )
+                animationDriver.PlayJump();
         }
 
         bool jumpHeld = Keyboard.current.spaceKey.isPressed;
@@ -95,19 +98,41 @@ public class PlayerMovement2D : MonoBehaviour
         if ( Keyboard.current.qKey.isPressed || Keyboard.current.aKey.isPressed ) horizontal -= 1f;
         if ( Keyboard.current.dKey.isPressed ) horizontal += 1f;
 
-        verticalVelocity += gravity * Time.deltaTime;
+            verticalVelocity += gravity * Time.deltaTime;
 
-        float horizontalDelta = horizontal * moveSpeed * Time.deltaTime;
+            Vector3 positionBeforeMove = transform.position;
+            float horizontalDelta = horizontal * moveSpeed * Time.deltaTime;
 
-        if ( interaction != null ) interaction.MoveHorizontal(horizontalDelta);
-        else controller.Move(new Vector3(horizontalDelta, 0f, 0f));
+            if ( interaction != null )
+                interaction.MoveHorizontal(horizontalDelta);
+            else
+                controller.Move(new Vector3(horizontalDelta, 0f, 0f));
 
-        CollisionFlags flags = controller.Move(new Vector3(0f, verticalVelocity * Time.deltaTime, 0f));
+            CollisionFlags flags = controller.Move(new Vector3(0f, verticalVelocity * Time.deltaTime, 0f));
 
-        if ( (flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f ) verticalVelocity = 0f;
-        if ( (flags & CollisionFlags.Below) != 0 && verticalVelocity < 0f ) verticalVelocity = -2f;
-        if ( Mathf.Abs(horizontal) > 0.01f ) transform.rotation = Quaternion.Euler(0f, horizontal > 0f ? 90f : -90f, 0f);
-    }
+            if ( (flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f )
+                verticalVelocity = 0f;
+
+            if ( (flags & CollisionFlags.Below) != 0 && verticalVelocity < 0f )
+                verticalVelocity = -2f;
+
+            bool hasMoveInput = Mathf.Abs(horizontal) > 0.01f;
+
+            if ( hasMoveInput )
+                transform.rotation = Quaternion.Euler(0f, horizontal > 0f ? 90f : -90f, 0f);
+
+            if ( TryGetComponent<RabbitAnimationDriver>(out var movementAnimation) )
+            {
+                bool groundedForAnimation = !jumpStarted &&
+                    ((flags & CollisionFlags.Below) != 0 || (grounded && verticalVelocity <= 0f));
+
+                movementAnimation.UpdateMovement(
+                    transform.position - positionBeforeMove,
+                    hasMoveInput,
+                    groundedForAnimation
+                );
+            }
+        }
 
     private bool CheckGround ()
     {

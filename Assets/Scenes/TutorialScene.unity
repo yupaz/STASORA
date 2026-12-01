@@ -23304,6 +23304,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RabbitVisual
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 5a10512223b86d440b65f28be768b8fd, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 8a47a6d8f767446438b8dc436012405e, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23312,6 +23316,11 @@ PrefabInstance:
 --- !u!4 &452631629 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5a10512223b86d440b65f28be768b8fd, type: 3}
+  m_PrefabInstance: {fileID: 452631628}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &452631630 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 5a10512223b86d440b65f28be768b8fd, type: 3}
   m_PrefabInstance: {fileID: 452631628}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &454317755
@@ -30379,7 +30388,7 @@ MonoBehaviour:
   player: {fileID: 1754767620}
   planeZ: 0
   cameraDistance: 15
-  orthographicSize: 7
+  orthographicSize: 4.2
   groundCheckDistance: 0.35
   exitSkinWidth: 0.03
   dimensionTransition: {fileID: 2083342761}
@@ -52450,7 +52459,14 @@ MonoBehaviour:
   pitch: 15
   minPitch: -20
   maxPitch: 55
-  verticalSmoothTime: 0.25
+  verticalSmoothTime: 0.06
+  maxVerticalLag: 0.15
+  collisionLayers:
+    serializedVersion: 2
+    m_Bits: 449
+  collisionRadius: 0.22
+  collisionPadding: 0.04
+  zoomOutSmoothTime: 0.18
 --- !u!114 &1027710487
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89898,6 +89914,7 @@ GameObject:
   - component: {fileID: 1754767624}
   - component: {fileID: 1754767625}
   - component: {fileID: 1754767626}
+  - component: {fileID: 1754767627}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -90036,6 +90053,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRespawn
   characterController: {fileID: 1754767621}
   playerMovement2D: {fileID: 1754767622}
+--- !u!114 &1754767627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1754767619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1a62eb24aa81cd4c924fc2fe630355c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RabbitAnimationDriver
+  animator: {fileID: 452631630}
 --- !u!1001 &1756328926
 PrefabInstance:
   m_ObjectHideFlags: 0
