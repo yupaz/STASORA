@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(BoxCollider))]
@@ -21,21 +20,19 @@ public class Projected2DCollider : MonoBehaviour
     public BoxCollider ProjectedCollider => projectedCollider;
     public bool IsProjected => isProjected;
     public bool CanBeDimensionSupport => canBeDimensionSupport;
-
     public float OriginalZ => transform.TransformPoint(originalCollider.center).z;
 
     private void Awake ()
     {
         originalCollider = GetComponent<BoxCollider>();
 
-        projectedObject = new GameObject( name + "_2DCollision");
+        projectedObject = new GameObject(name + "_2DCollision");
         projectedObject.layer = gameObject.layer;
 
         projectedCollider = projectedObject.AddComponent<BoxCollider>();
         projectedCollider.isTrigger = originalCollider.isTrigger;
 
         Projected2DSource source = projectedObject.AddComponent<Projected2DSource>();
-
         source.Initialize(this);
 
         projectedObject.SetActive(false);
@@ -45,10 +42,13 @@ public class Projected2DCollider : MonoBehaviour
     {
         bool shouldProject = DimensionManager.Instance != null && DimensionManager.Instance.Is2D;
 
-        if ( shouldProject && ! isProjected ) EnableProjection();
-        else if ( ! shouldProject && isProjected ) DisableProjection();
+        if ( shouldProject && !isProjected )
+            EnableProjection();
+        else if ( !shouldProject && isProjected )
+            DisableProjection();
 
-        if ( isProjected ) RefreshProjection();
+        if ( isProjected )
+            RefreshProjection();
     }
 
     private void EnableProjection ()
@@ -56,12 +56,9 @@ public class Projected2DCollider : MonoBehaviour
         if ( isProjected ) return;
 
         originalEnabledState = originalCollider.enabled;
-
         RefreshProjection();
-
         originalCollider.enabled = false;
         projectedObject.SetActive(true);
-
         isProjected = true;
 
         Physics.SyncTransforms();
@@ -69,12 +66,10 @@ public class Projected2DCollider : MonoBehaviour
 
     private void DisableProjection ()
     {
-        if ( ! isProjected ) return;
+        if ( !isProjected ) return;
 
         projectedObject.SetActive(false);
-
         originalCollider.enabled = originalEnabledState;
-
         isProjected = false;
 
         Physics.SyncTransforms();
@@ -85,16 +80,22 @@ public class Projected2DCollider : MonoBehaviour
         if ( originalCollider == null || projectedCollider == null ) return;
 
         Vector3 worldCenter = transform.TransformPoint(originalCollider.center);
-        Vector3 scaledSize = Vector3.Scale(originalCollider.size, transform.lossyScale);
-        Vector3 worldSize = new Vector3(Mathf.Abs(scaledSize.x), Mathf.Abs(scaledSize.y), Mathf.Abs(scaledSize.z));
+        Vector3 localSize = originalCollider.size;
 
-        projectedObject.transform.position = new Vector3( worldCenter.x, worldCenter.y, projectionZ);
+        Vector3 worldX = transform.TransformVector(Vector3.right * localSize.x);
+        Vector3 worldY = transform.TransformVector(Vector3.up * localSize.y);
+        Vector3 worldZ = transform.TransformVector(Vector3.forward * localSize.z);
+
+        float width = Mathf.Abs(worldX.x) + Mathf.Abs(worldY.x) + Mathf.Abs(worldZ.x);
+        float height = Mathf.Abs(worldX.y) + Mathf.Abs(worldY.y) + Mathf.Abs(worldZ.y);
+
+        projectedObject.transform.position = new Vector3(worldCenter.x, worldCenter.y, projectionZ);
         projectedObject.transform.rotation = Quaternion.identity;
         projectedObject.transform.localScale = Vector3.one;
 
         projectedCollider.center = Vector3.zero;
         projectedCollider.isTrigger = originalCollider.isTrigger;
-        projectedCollider.size = new Vector3(worldSize.x, worldSize.y, colliderDepth);
+        projectedCollider.size = new Vector3(width, height, colliderDepth);
     }
 
     private void OnDisable ()
@@ -104,6 +105,7 @@ public class Projected2DCollider : MonoBehaviour
 
     private void OnDestroy ()
     {
-        if ( projectedObject != null ) Destroy(projectedObject);
+        if ( projectedObject != null )
+            Destroy(projectedObject);
     }
 }

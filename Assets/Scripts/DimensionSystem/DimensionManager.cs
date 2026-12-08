@@ -40,8 +40,16 @@ public class DimensionManager : MonoBehaviour
     public bool Is2D => is2D;
     public float PlaneZ => planeZ;
 
-    public float SelectedDepth => selectedSupport != null ? selectedSupport.OriginalZ : saved3DPosition.z;
+    public float SelectedDepth =>
+        selectedSupport != null ? selectedSupport.OriginalZ : saved3DPosition.z;
+
     public int AvailableDepthCount => availableSupports.Count;
+
+    public event System.Action<
+        Projected2DCollider,
+        IReadOnlyList<Projected2DCollider>,
+        float
+    > DepthSelectionChanged;
 
     private void Awake ()
     {
@@ -109,7 +117,9 @@ public class DimensionManager : MonoBehaviour
 
     private void Enter2D ()
     {
-        if ( player == null || mainCamera == null || playerMovement == null || thirdPersonCamera == null ) return;
+        if ( player == null || mainCamera == null ||
+             playerMovement == null || thirdPersonCamera == null )
+            return;
 
         saved3DPosition = player.position;
         saved3DRotation = player.rotation;
@@ -129,19 +139,20 @@ public class DimensionManager : MonoBehaviour
 
         CharacterController controller = player.GetComponent<CharacterController>();
 
-        if ( controller != null ) controller.enabled = false;
+        if ( controller != null )
+            controller.enabled = false;
 
         Vector3 position = player.position;
         position.z = planeZ;
         player.position = position;
         player.rotation = Quaternion.identity;
 
-        if ( controller != null ) controller.enabled = true;
+        if ( controller != null )
+            controller.enabled = true;
 
         mainCamera.orthographic = true;
-        mainCamera.orthographicSize = orthographicSize;
-
         Update2DCamera();
+
         Physics.SyncTransforms();
 
         Debug.Log("STASORA: Entered 2D mode");
@@ -171,8 +182,19 @@ public class DimensionManager : MonoBehaviour
 
         Physics.SyncTransforms();
 
-        Vector3 rayOrigin = new Vector3(player.position.x, controller.bounds.min.y + 0.15f, planeZ);
-        RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, groundCheckDistance + 0.15f, ~0, QueryTriggerInteraction.Ignore);
+        Vector3 rayOrigin = new Vector3(
+            player.position.x,
+            controller.bounds.min.y + 0.15f,
+            planeZ
+        );
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            rayOrigin,
+            Vector3.down,
+            groundCheckDistance + 0.15f,
+            ~0,
+            QueryTriggerInteraction.Ignore
+        );
 
         foreach ( RaycastHit hit in hits )
         {
@@ -183,7 +205,9 @@ public class DimensionManager : MonoBehaviour
             Projected2DCollider candidate = source.Source;
 
             if ( !candidate.IsProjected || !candidate.CanBeDimensionSupport ) continue;
-            if ( !availableSupports.Contains(candidate) ) availableSupports.Add(candidate);
+
+            if ( !availableSupports.Contains(candidate) )
+                availableSupports.Add(candidate);
         }
 
         availableSupports.Sort((a, b) => a.OriginalZ.CompareTo(b.OriginalZ));
@@ -196,29 +220,36 @@ public class DimensionManager : MonoBehaviour
         }
 
         int previousIndex = availableSupports.IndexOf(previousSelection);
-
-        if ( previousIndex >= 0 ) selectedSupportIndex = previousIndex;
-        else selectedSupportIndex = 0;
-
+        selectedSupportIndex = previousIndex >= 0 ? previousIndex : 0;
         selectedSupport = availableSupports[selectedSupportIndex];
     }
 
     private void SelectNextSupport ()
     {
-        if ( !is2D || availableSupports.Count <= 1 ) return;
+        if ( !is2D || selectedSupport == null || availableSupports.Count <= 1 )
+            return;
 
-        selectedSupportIndex = (selectedSupportIndex + 1) % availableSupports.Count;
-        selectedSupport = availableSupports[selectedSupportIndex];
+        float previousDepth = selectedSupport.OriginalZ;
 
-        Debug.Log(
-            "STASORA: Selected depth Z = " +
-            selectedSupport.OriginalZ +
-            " (" +
-            (selectedSupportIndex + 1) +
-            "/" +
-            availableSupports.Count +
-            ")"
-        );
+        for ( int step = 1; step < availableSupports.Count; step++ )
+        {
+            int nextIndex = (selectedSupportIndex + step) % availableSupports.Count;
+            Projected2DCollider nextSupport = availableSupports[nextIndex];
+
+            if ( Mathf.Abs(nextSupport.OriginalZ - previousDepth) <= 0.01f )
+                continue;
+
+            selectedSupportIndex = nextIndex;
+            selectedSupport = nextSupport;
+
+            DepthSelectionChanged?.Invoke(
+                selectedSupport,
+                availableSupports,
+                player.position.x
+            );
+
+            return;
+        }
     }
 
     private bool TryGetExitPosition ( out Vector3 exitPosition )
@@ -227,7 +258,12 @@ public class DimensionManager : MonoBehaviour
 
         if ( selectedSupport == null ) return false;
 
-        exitPosition = new Vector3(player.position.x, player.position.y, selectedSupport.OriginalZ);
+        exitPosition = new Vector3(
+            player.position.x,
+            player.position.y,
+            selectedSupport.OriginalZ
+        );
+
         return IsExitPositionClear(exitPosition, selectedSupport);
     }
 
@@ -245,7 +281,13 @@ public class DimensionManager : MonoBehaviour
         Vector3 top = center + Vector3.up * halfSegment;
         Vector3 bottom = center - Vector3.up * halfSegment;
 
-        Collider[] overlaps = Physics.OverlapCapsule(bottom, top, Mathf.Max(0.01f, radius - exitSkinWidth), ~0, QueryTriggerInteraction.Ignore);
+        Collider[] overlaps = Physics.OverlapCapsule(
+            bottom,
+            top,
+            Mathf.Max(0.01f, radius - exitSkinWidth),
+            ~0,
+            QueryTriggerInteraction.Ignore
+        );
 
         foreach ( Collider overlap in overlaps )
         {
@@ -253,6 +295,7 @@ public class DimensionManager : MonoBehaviour
             if ( overlap.transform.IsChildOf(player) ) continue;
             if ( overlap.gameObject == support.gameObject ) continue;
             if ( overlap.GetComponent<Projected2DSource>() != null ) continue;
+
             return false;
         }
 
@@ -263,7 +306,8 @@ public class DimensionManager : MonoBehaviour
     {
         CharacterController controller = player.GetComponent<CharacterController>();
 
-        if ( controller != null ) controller.enabled = false;
+        if ( controller != null )
+            controller.enabled = false;
 
         player.position = exitPosition;
         player.rotation = saved3DRotation;
@@ -271,7 +315,8 @@ public class DimensionManager : MonoBehaviour
         is2D = false;
         Physics.SyncTransforms();
 
-        if ( controller != null ) controller.enabled = true;
+        if ( controller != null )
+            controller.enabled = true;
 
         mainCamera.orthographic = false;
         mainCamera.fieldOfView = savedFieldOfView;
@@ -290,11 +335,14 @@ public class DimensionManager : MonoBehaviour
 
     private void LateUpdate ()
     {
-        if ( is2D ) Update2DCamera();
+        if ( is2D )
+            Update2DCamera();
     }
 
     private void Update2DCamera ()
     {
+        mainCamera.orthographicSize = orthographicSize;
+
         mainCamera.transform.position = new Vector3(
             player.position.x,
             player.position.y + 1.25f,
@@ -304,17 +352,10 @@ public class DimensionManager : MonoBehaviour
         mainCamera.transform.rotation = Quaternion.identity;
     }
 
-    private void OnGUI ()
-    {
-        if ( !is2D || availableSupports.Count <= 1 ) return;
-
-        GUI.Box(new Rect(10, 70, 240, 65), "Dimension Depth");
-        GUI.Label(new Rect(20, 95, 220, 25), "R : Z = " + SelectedDepth + " (" + (selectedSupportIndex + 1) + "/" + availableSupports.Count + ")");
-    }
-
     private void OnDestroy ()
     {
-        if ( Instance == this ) Instance = null;
+        if ( Instance == this )
+            Instance = null;
     }
 
     public void ResetForRespawn ()

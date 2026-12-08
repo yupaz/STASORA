@@ -12855,7 +12855,7 @@ Transform:
   m_GameObject: {fileID: 230808899}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 80, y: 0, z: 48}
+  m_LocalPosition: {x: 78, y: 0, z: 48}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -13784,7 +13784,7 @@ Transform:
   m_GameObject: {fileID: 239654958}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28, y: 0, z: 0}
+  m_LocalPosition: {x: 26, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -19912,8 +19912,8 @@ Transform:
   m_GameObject: {fileID: 376314964}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 12, y: 8, z: 10}
+  m_LocalPosition: {x: -1, y: 0, z: 0}
+  m_LocalScale: {x: 10, y: 8, z: 10}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1295365304}
@@ -22386,7 +22386,7 @@ Transform:
   m_GameObject: {fileID: 430736666}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 88, y: 0, z: 48}
+  m_LocalPosition: {x: 86, y: 0, z: 48}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -30478,6 +30478,7 @@ GameObject:
   m_Component:
   - component: {fileID: 593795797}
   - component: {fileID: 593795798}
+  - component: {fileID: 593795799}
   m_Layer: 0
   m_Name: DimensionManager
   m_TagString: Untagged
@@ -30522,6 +30523,26 @@ MonoBehaviour:
   groundCheckDistance: 0.35
   exitSkinWidth: 0.03
   dimensionTransition: {fileID: 2083342761}
+--- !u!114 &593795799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 593795796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcedb6a47d620e0438a8d78d24e3e80a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DepthCameraPreview
+  mainCamera: {fileID: 1027710484}
+  markerMaterial: {fileID: 2100000, guid: 955cdc4d903c78e48b0e8a985ba578f4, type: 2}
+  tiltDuration: 0.24
+  holdDuration: 0.65
+  returnDuration: 0.3
+  framingMargin: 1.4
+  beamHeight: 2.6
+  beamColor: {r: 0.65, g: 0.3, b: 1, a: 1}
 --- !u!4 &598897623 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3234871108794478118, guid: 0449a0c6350f0da4ba4dec56221243b7, type: 3}
@@ -36036,7 +36057,7 @@ Transform:
   m_GameObject: {fileID: 708359648}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 80, y: 0, z: 36}
+  m_LocalPosition: {x: 78, y: 0, z: 36}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -40155,7 +40176,7 @@ Transform:
   m_GameObject: {fileID: 796589333}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 88, y: 0, z: 48}
+  m_LocalPosition: {x: 86, y: 0, z: 48}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -52723,7 +52744,7 @@ Transform:
   m_GameObject: {fileID: 1036704883}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20, y: 1, z: 0}
+  m_LocalPosition: {x: 19, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -54582,7 +54603,7 @@ Transform:
   m_GameObject: {fileID: 1085401432}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 34, y: 0, z: 0}
+  m_LocalPosition: {x: 32, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -54641,7 +54662,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingPlatform
   movementDirection: {x: 1, y: 0, z: 0}
-  movementDistance: 10
+  movementDistance: 12
   movementSpeed: 2
 --- !u!54 &1085401437
 Rigidbody:
@@ -56003,7 +56024,7 @@ Transform:
   m_GameObject: {fileID: 1118965015}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 16, y: 0, z: 0}
   m_LocalScale: {x: 21.9, y: 8, z: 10}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56044,10 +56065,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialZone
   player: {fileID: 1754767620}
   tutorialUI: {fileID: 622517722}
-  title: SAUT ET COURSE
+  title: SAUT
   description: Franchissez les obstacles. Maintenez la touche de saut pour sauter
     plus haut.
-  controls: "[ESPACE] \u2014 Sauter  |  [SHIFT] \u2014 Courir"
+  controls: "[ESPACE] Appui bref \u2014 Saut l\xE9ger | [ESPACE] Appui prolong\xE9
+    \u2014 Saut haut"
   showOnlyOnce: 0
   allow2D: 1
 --- !u!1001 &1120208762
@@ -77865,7 +77887,7 @@ Transform:
   m_GameObject: {fileID: 1553137836}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 72, y: 0, z: 36}
+  m_LocalPosition: {x: 70, y: 0, z: 36}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -78970,7 +78992,7 @@ Transform:
   m_GameObject: {fileID: 1570257969}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 80, y: 0, z: 24}
+  m_LocalPosition: {x: 78, y: 0, z: 24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -88642,7 +88664,7 @@ Transform:
   m_GameObject: {fileID: 1732391506}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 58, y: 0, z: 12}
+  m_LocalPosition: {x: 57, y: 0, z: 12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -89662,7 +89684,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f855cd89efacc0479d213958420a4d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement2D
-  moveSpeed: 6
+  moveSpeed: 3
   jumpHeight: 2.8
   gravity: -22
   jumpCutMultiplier: 0.5
@@ -89685,8 +89707,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba322b8834f2e044aa23f584855a9281, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  walkSpeed: 6
-  runSpeed: 9
+  walkSpeed: 3
   rotationSpeed: 12
   jumpHeight: 2.8
   gravity: -22
@@ -91524,7 +91545,7 @@ Transform:
   m_GameObject: {fileID: 1787310792}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28, y: 0, z: 0}
+  m_LocalPosition: {x: 26, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -96735,7 +96756,7 @@ Transform:
   m_GameObject: {fileID: 1903015981}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 72, y: 0, z: 36}
+  m_LocalPosition: {x: 70, y: 0, z: 36}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -104765,7 +104786,7 @@ Light:
   m_BounceIntensity: 1
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 5.94e-43, y: 4.2570237e+29, z: 5.94e-43, w: 1.223853e+30}
+  m_BoundingSphereOverride: {x: 2.493e-41, y: 7.17e-43, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
@@ -107791,7 +107812,7 @@ Transform:
   m_GameObject: {fileID: 2106649531}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 64, y: 0, z: 24}
+  m_LocalPosition: {x: 63, y: 0, z: 24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

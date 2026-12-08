@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,7 +6,6 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 6f;
-    [SerializeField] private float runSpeed = 9f;
     [SerializeField] private float rotationSpeed = 12f;
 
     [Header("Jump and Gravity")]
@@ -42,7 +40,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start ()
     {
-        if ( cameraTransform == null && Camera.main != null ) cameraTransform = Camera.main.transform;
+        if ( cameraTransform == null && Camera.main != null )
+            cameraTransform = Camera.main.transform;
     }
 
     private void OnEnable ()
@@ -61,20 +60,26 @@ public class PlayerMovement : MonoBehaviour
 
         bool grounded = verticalVelocity.y <= 0f && CheckGround();
 
-        if ( grounded && ! jumpConsumed )
+        if ( grounded && !jumpConsumed )
         {
             coyoteCounter = coyoteTime;
 
-            if ( verticalVelocity.y < 0f ) verticalVelocity.y = -2f;
+            if ( verticalVelocity.y < 0f )
+                verticalVelocity.y = -2f;
         }
-        else coyoteCounter -= Time.deltaTime;
+        else
+        {
+            coyoteCounter -= Time.deltaTime;
+        }
 
-        if ( Keyboard.current.spaceKey.wasPressedThisFrame ) jumpBufferCounter = jumpBufferTime;
-        else jumpBufferCounter -= Time.deltaTime;
+        if ( Keyboard.current.spaceKey.wasPressedThisFrame )
+            jumpBufferCounter = jumpBufferTime;
+        else
+            jumpBufferCounter -= Time.deltaTime;
 
         bool jumpStarted = false;
 
-        if ( ! jumpConsumed && jumpBufferCounter > 0f && coyoteCounter > 0f )
+        if ( !jumpConsumed && jumpBufferCounter > 0f && coyoteCounter > 0f )
         {
             verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             jumpBufferCounter = 0f;
@@ -88,7 +93,8 @@ public class PlayerMovement : MonoBehaviour
 
         bool jumpHeld = Keyboard.current.spaceKey.isPressed;
 
-        if ( ! jumpStarted && jumpHeldLastFrame && ! jumpHeld && verticalVelocity.y > 0f ) verticalVelocity.y *= jumpCutMultiplier;
+        if ( !jumpStarted && jumpHeldLastFrame && !jumpHeld && verticalVelocity.y > 0f )
+            verticalVelocity.y *= jumpCutMultiplier;
 
         jumpHeldLastFrame = jumpHeld;
 
@@ -101,10 +107,6 @@ public class PlayerMovement : MonoBehaviour
 
         input = Vector2.ClampMagnitude(input, 1f);
 
-        bool running = Keyboard.current.leftShiftKey.isPressed;
-
-        float speed = running ? runSpeed : walkSpeed;
-
         Vector3 movement;
 
         if ( cameraTransform != null )
@@ -114,58 +116,69 @@ public class PlayerMovement : MonoBehaviour
 
             forward.y = 0f;
             right.y = 0f;
-
             forward.Normalize();
             right.Normalize();
 
             movement = forward * input.y + right * input.x;
         }
-        else movement = new Vector3(input.x, 0f, input.y);
+        else
+        {
+            movement = new Vector3(input.x, 0f, input.y);
+        }
 
         movement = Vector3.ClampMagnitude(movement, 1f);
 
         if ( movement.sqrMagnitude > 0.001f )
         {
             Quaternion targetRotation = Quaternion.LookRotation(movement);
-
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
 
-            verticalVelocity.y += gravity * Time.deltaTime;
+        verticalVelocity.y += gravity * Time.deltaTime;
 
-            Vector3 positionBeforeMove = transform.position;
-            Vector3 finalMovement = movement * speed + verticalVelocity;
-            CollisionFlags flags = controller.Move(finalMovement * Time.deltaTime);
+        Vector3 positionBeforeMove = transform.position;
+        Vector3 finalMovement = movement * walkSpeed + verticalVelocity;
+        CollisionFlags flags = controller.Move(finalMovement * Time.deltaTime);
 
-            bool touchedGround = (flags & CollisionFlags.Below) != 0 && verticalVelocity.y <= 0f;
+        bool touchedGround = (flags & CollisionFlags.Below) != 0 && verticalVelocity.y <= 0f;
 
-            if ( (flags & CollisionFlags.Above) != 0 && verticalVelocity.y > 0f )
-                verticalVelocity.y = 0f;
+        if ( (flags & CollisionFlags.Above) != 0 && verticalVelocity.y > 0f )
+            verticalVelocity.y = 0f;
 
-            if ( touchedGround )
-            {
-                verticalVelocity.y = -2f;
-                jumpConsumed = false;
-            }
-
-            if ( TryGetComponent<RabbitAnimationDriver>(out var movementAnimation) )
-            {
-                bool groundedForAnimation = !jumpStarted && (touchedGround || (grounded && !jumpConsumed));
-                movementAnimation.UpdateMovement(
-                    transform.position - positionBeforeMove,
-                    movement.sqrMagnitude > 0.001f,
-                    groundedForAnimation
-                );
-            }
+        if ( touchedGround )
+        {
+            verticalVelocity.y = -2f;
+            jumpConsumed = false;
         }
+
+        if ( TryGetComponent<RabbitAnimationDriver>(out var movementAnimation) )
+        {
+            bool groundedForAnimation = !jumpStarted &&
+                (touchedGround || (grounded && !jumpConsumed));
+
+            movementAnimation.UpdateMovement(
+                transform.position - positionBeforeMove,
+                movement.sqrMagnitude > 0.001f,
+                groundedForAnimation
+            );
+        }
+    }
 
     private bool CheckGround ()
     {
         if ( controller.isGrounded ) return true;
 
-        Vector3 origin = new Vector3(controller.bounds.center.x, controller.bounds.min.y + groundCheckRadius + 0.05f, controller.bounds.center.z);
+        Vector3 origin = new Vector3(
+            controller.bounds.center.x,
+            controller.bounds.min.y + groundCheckRadius + 0.05f,
+            controller.bounds.center.z
+        );
 
-        RaycastHit[] hits = Physics.SphereCastAll(origin, groundCheckRadius, Vector3.down, groundCheckDistance, groundLayer, QueryTriggerInteraction.Ignore);
+        RaycastHit[] hits = Physics.SphereCastAll(
+            origin, groundCheckRadius, Vector3.down, groundCheckDistance,
+            groundLayer, QueryTriggerInteraction.Ignore
+        );
 
         foreach ( RaycastHit hit in hits )
         {

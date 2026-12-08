@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6536523749205432848}
   - component: {fileID: 7131409332441348287}
+  - component: {fileID: 2800878599910533752}
   m_Layer: 7
   m_Name: BodyCollider
   m_TagString: Untagged
@@ -53,6 +54,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.2, y: 1, z: 0.2}
   m_Center: {x: 0, y: 0.55, z: 0}
+--- !u!114 &2800878599910533752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1082510086216925440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 818bcb583f253e34fbb0ff1a410ed7e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Projected2DCollider
+  projectionZ: 0
+  colliderDepth: 3
+  canBeDimensionSupport: 0
 --- !u!1001 &1385850728051443777
 PrefabInstance:
   m_ObjectHideFlags: 0
